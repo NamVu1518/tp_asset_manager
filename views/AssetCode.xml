@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_tp_asset_code_form" model="ir.ui.view">
+            <field name="name">tp.code.manager.form</field>
+            <field name="model">tp.code.manager</field>
+            <field name="arch" type="xml">
+                <form string="Category">
+                    <sheet>
+                        <group>
+                            <group>
+                                <div class="oe_title">
+                                    <label for="name" class="oe_edit_only"/>
+                                    <h1>
+                                        <field name="name" placeholder="Example: ducnam.vu@tp.com.vn"/>
+                                    </h1>
+                                </div>
+                            </group>
+                        </group>
+
+                        <separator string="Code Information"/>
+                        <group>
+                            <group>
+                                <field name="count"/>
+                                <field name="year_code"/>
+                            </group>
+                            <group>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_tp_asset_code_list" model="ir.ui.view">
+            <field name="name">tp.code.manager.list</field>
+            <field name="model">tp.code.manager</field>
+            <field name="arch" type="xml">
+                <list string="Code Manager">
+                    <field name="name"/>
+                    <field name="year_code"/>
+                    <field name="count"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_tp_code_manager" model="ir.actions.act_window">
+            <field name="name">Code Manager</field>
+            <field name="res_model">tp.code.manager</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <menuitem id="menu_tp_code_manager"
+                  parent="menu_tp_asset_root"
+                  action="action_tp_code_manager"
+                  groups="tp_asset_manager.group_tp_asset_administrator"
+                  sequence="6"/>
+    </data>
+</odoo>

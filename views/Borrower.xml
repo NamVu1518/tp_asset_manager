@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_tp_borrower_form" model="ir.ui.view">
+            <field name="name">tp.borrower.form</field>
+            <field name="model">tp.asset.borrower</field>
+            <field name="arch" type="xml">
+                <form string="Category">
+                    <style>
+                        .form-check-input {
+                        border: 1px solid #71639E;
+                        }
+                    </style>
+
+                    <header>
+                        <button name="action_open_handover_wizard"
+                                string="Download Report"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-download"/>
+                        <button name="action_view_all_documents"
+                                string="View Document"
+                                type="object"
+                                class="btn-secondary"
+                                icon="fa-file-text"
+                                data-hotkey="v"/>
+                    </header>
+
+                    <sheet>
+                        <group>
+                            <group>
+                                <div class="oe_title">
+                                    <label for="name" class="oe_edit_only"/>
+                                    <h1>
+                                        <field name="name" placeholder="Example: ducnam.vu@tp.com.vn"/>
+                                    </h1>
+                                </div>
+                            </group>
+                        </group>
+
+                        <separator string="Borrower Information"/>
+                        <group>
+                            <field name="email"/>
+                            <field name="team_id"/>
+                            <field name="is_active"/>
+                            <field name="asset_ids" readonly="1" options="{'no_open': True, 'no_create': True}">
+                                <list string="Assets">
+                                    <field name="id_code" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="name" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="category_name" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="asset_condition" options="{'no_open': True, 'no_create': True}"/>
+                                </list>
+                            </field>
+
+                            <field name="request_ids" readonly="1" options="{'no_open': True, 'no_create': True}">
+                                <list string="History">
+                                    <field name="name"/>
+                                    <field name="asset_id_code"/>
+                                    <field name="asset_id_qr_link"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </list>
+                            </field>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_tp_borrower_list" model="ir.ui.view">
+            <field name="name">tp.borrower.list</field>
+            <field name="model">tp.asset.borrower</field>
+            <field name="arch" type="xml">
+                <list string="Borrower">
+                    <field name="name"/>
+                    <field name="email"/>
+                    <field name="team_id"/>
+                    <field name="is_active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_tp_borrower" model="ir.actions.act_window">
+            <field name="name">Borrower</field>
+            <field name="res_model">tp.asset.borrower</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">
+                [
+                ('is_active', '=', True),
+                ]
+            </field>
+        </record>
+
+        <record id="action_tp_borrower_inactive" model="ir.actions.act_window">
+            <field name="name">Borrower Inactive</field>
+            <field name="res_model">tp.asset.borrower</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">
+                [
+                ('is_active', '!=', True),
+                ]
+            </field>
+            <field name="context">
+                {
+                'create': False,
+                'delete': False
+                }
+            </field>
+        </record>
+
+        <menuitem id="menu_tp_borrower"
+                  parent="menu_tp_borrower_and_teams"
+                  action="action_tp_borrower"
+                  sequence="1"/>
+
+        <menuitem id="menu_tp_borrower_inactive"
+                  parent="menu_tp_borrower_and_teams"
+                  action="action_tp_borrower_inactive"
+                  sequence="5"/>
+    </data>
+</odoo>

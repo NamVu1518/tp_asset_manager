@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_tp_borrow_requests_form" model="ir.ui.view">
+            <field name="name">tp.borrow.requests.form</field>
+            <field name="model">tp.asset.borrow.requests</field>
+            <field name="arch" type="xml">
+                <form string="Requests">
+                    <sheet>
+                        <group>
+                            <group>
+                                <div class="oe_title">
+                                    <label for="name" class="oe_edit_only"/>
+                                    <h1>
+                                        <field name="name"/>
+                                    </h1>
+                                </div>
+                            </group>
+                        </group>
+
+                        <separator string="Request Information"/>
+                        <group>
+                            <group>
+                                <field name="create_date"
+                                       string="Create Date"
+                                       invisible="request_state != 'pen'"/>
+                                <field name="start_date"
+                                       string="Start Date"
+                                       invisible="request_state not in ['all', 'his']"/>
+                                <field name="end_date"
+                                       string="End Date"
+                                       invisible="request_state != 'his'"/>
+                                <field name="end_date"
+                                       string="Denied Date"
+                                       invisible="request_state != 'den'"/>
+                                <field name="asset_id"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="borrower_id" options="{'no_open': True, 'no_create': True}"/>
+                            </group>
+                            <group>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_tp_borrow_pen_list" model="ir.ui.view">
+            <field name="name">tp.borrow.pen.list</field>
+            <field name="model">tp.asset.borrow.requests</field>
+            <field name="arch" type="xml">
+                <list string="Pending">
+                    <field name="name"/>
+                    <field name="start_date" string="Date Created"/>
+                    <field name="borrower_id"/>
+                    <button name="action_allow" string="Allow" type="object" icon="fa-check text-success"/>
+                    <button name="action_deny" string="Deny" type="object" icon="fa-close text-danger"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_tp_borrow_allow_list" model="ir.ui.view">
+            <field name="name">tp.borrow.all.list</field>
+            <field name="model">tp.asset.borrow.requests</field>
+            <field name="arch" type="xml">
+                <list string="Borrowing">
+                    <field name="name"/>
+                    <field name="start_date" string="Borrowed At"/>
+                    <field name="borrower_id"/>
+                    <button name="action_bring_to_history" string="Checked in" type="object" icon="fa-flag text-success"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_tp_borrow_deny_list" model="ir.ui.view">
+            <field name="name">tp.borrow.deny.list</field>
+            <field name="model">tp.asset.borrow.requests</field>
+            <field name="arch" type="xml">
+                <list string="Denied">
+                    <field name="name"/>
+                    <field name="end_date" string="Denied At"/>
+                    <field name="borrower_id"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_tp_borrow_his_list" model="ir.ui.view">
+            <field name="name">tp.borrow.his.list</field>
+            <field name="model">tp.asset.borrow.requests</field>
+            <field name="arch" type="xml">
+                <list string="History" create="0">
+                    <field name="name"/>
+                    <field name="start_date" string="Borrowed At"/>
+                    <field name="end_date" string="Returned At"/>
+                    <field name="borrower_id"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_tp_borrow_requests_pending" model="ir.actions.act_window">
+            <field name="name">Requests</field>
+            <field name="res_model">tp.asset.borrow.requests</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">
+                [('request_state', '=', 'pen')]
+            </field>
+            <field name="view_id" ref="view_tp_borrow_pen_list"/>
+        </record>
+
+        <record id="action_tp_borrow_requests_deny" model="ir.actions.act_window">
+            <field name="name">Denied</field>
+            <field name="res_model">tp.asset.borrow.requests</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">
+                [('request_state', '=', 'den')]
+            </field>
+            <field name="context">
+                {'create': False}
+            </field>
+            <field name="view_id" ref="view_tp_borrow_deny_list"/>
+        </record>
+
+        <record id="action_tp_borrow_requests_allow" model="ir.actions.act_window">
+            <field name="name">Borrowing</field>
+            <field name="res_model">tp.asset.borrow.requests</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">
+                [('request_state', '=', 'all')]
+            </field>
+            <field name="context">
+                {'create': False}
+            </field>
+            <field name="view_id" ref="view_tp_borrow_allow_list"/>
+        </record>
+
+        <record id="action_tp_borrow_requests_history" model="ir.actions.act_window">
+            <field name="name">History</field>
+            <field name="res_model">tp.asset.borrow.requests</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">
+                [('request_state', '=', 'his')]
+            </field>
+            <field name="context">
+                {'create': False, 'delete': False, 'edit': False}
+            </field>
+            <field name="view_id" ref="view_tp_borrow_his_list"/>
+        </record>
+
+        <menuitem id="menu_tp_borrow_requests_pending"
+                  parent="menu_tp_borrow_requests"
+                  action="action_tp_borrow_requests_pending"
+                  sequence="1"/>
+        <menuitem id="menu_tp_borrow_requests_allow"
+                  parent="menu_tp_borrow_requests"
+                  action="action_tp_borrow_requests_allow"
+                  sequence="2"/>
+        <menuitem id="menu_tp_borrow_requests_deny"
+                  parent="menu_tp_borrow_requests"
+                  action="action_tp_borrow_requests_deny"
+                  groups="tp_asset_manager.group_tp_asset_administrator,tp_asset_manager.group_tp_asset_manager"
+                  sequence="3"/>
+        <menuitem id="menu_tp_borrow_requests_history"
+                  parent="menu_tp_borrow_requests"
+                  action="action_tp_borrow_requests_history"
+                  groups="tp_asset_manager.group_tp_asset_administrator,tp_asset_manager.group_tp_asset_manager"
+                  sequence="4"/>
+    </data>
+</odoo>

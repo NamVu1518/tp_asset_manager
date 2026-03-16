@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tp_document_form" model="ir.ui.view">
+        <field name="name">tp.document.form</field>
+        <field name="model">tp.document</field>
+        <field name="arch" type="xml">
+            <form string="Document">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="doc" filename="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tp_document_list" model="ir.ui.view">
+        <field name="name">tp.document.list</field>
+        <field name="model">tp.document</field>
+        <field name="arch" type="xml">
+            <list string="Documents">
+                <field name="name"/>
+                <field name="create_date" string="Create Date"/>
+                <button name="unlink" type="object" icon="fa-trash" confirm="Delete this file?"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tp_document_kanban" model="ir.ui.view">
+        <field name="name">tp.document.kanban</field>
+        <field name="model">tp.document</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="id"/>
+                <field name="name"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <style>
+                            .icon-btn {
+                            font-size: 20px;
+                            }
+
+                            .mr-10px {
+                            margin-right: 10px;
+                            }
+                        </style>
+
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
+                            <div class="o_kanban_image d-none d-md-flex align-items-center justify-content-center"
+                                 style="background: #f8f9fa; width: 64px; height: 100%;">
+                                <i class="fa fa-file-text-o fa-3x" style="color: #7c7bad; margin: auto;"/>
+                            </div>
+
+                            <div class="oe_kanban_details d-flex flex-column">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+
+                                <div class="o_kanban_record_subtitle">
+                                    <span class="text-muted">Create Date:</span>
+                                    <field name="create_date" widget="date"/>
+                                </div>
+
+                                <div class="o_kanban_record_bottom mt-auto">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="create_uid" widget="many2one_avatar_user"/>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right d-flex align-items-center">
+                                        <a t-attf-href="/web/content/?model=tp.document&amp;id=#{record.id.raw_value}&amp;field=doc&amp;download=true&amp;filename=#{record.name.raw_value}"
+                                           class="fa fa-download text-primary mr-10px icon-btn"
+                                           title="Download file"/>
+
+                                        <a type="delete" class="fa fa-trash-o text-danger icon-btn" title="Delete"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_tp_document" model="ir.actions.act_window">
+        <field name="name">Documents</field>
+        <field name="res_model">tp.document</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <menuitem id="menu_tp_document"
+              parent="menu_tp_borrower_and_teams"
+              action="action_tp_document"
+              sequence="4"/>
+</odoo>

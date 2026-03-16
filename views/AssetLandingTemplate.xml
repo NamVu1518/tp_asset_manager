@@ -1,0 +1,567 @@
+<odoo>
+    <template id="asset_landing_page_view_template" name="Asset Mobile Landing Page">
+        &lt;!DOCTYPE html&gt;
+        <html>
+            <head>
+                <title>Thông tin tài sản</title>
+                <meta name="viewport"
+                      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+                <style>
+                    body {
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    background: #f0f2f5;
+                    margin: 0 auto;
+                    padding: 15px;
+                    color: #333;
+                    max-width: 800px;
+                    }
+
+                    .container {
+                    max-width: 100%;
+                    margin: 0 auto;
+                    }
+
+                    .card {
+                    background: #fff;
+                    border-radius: 12px;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                    padding: 20px;
+                    margin-bottom: 15px;
+                    }
+
+                    .label {
+                    font-size: 12px;
+                    font-weight: 700;
+                    color: #888;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    margin-bottom: 4px;
+                    display: block;
+                    }
+
+                    .asset-name {
+                    font-size: 24px;
+                    color: #2c3e50;
+                    margin-top: 0;
+                    margin-bottom: 10px;
+                    border-bottom: 2px solid #eee;
+                    padding-bottom: 10px;
+                    }
+
+                    /* Badge trạng thái */
+                    .status-badge {
+                    display: inline-block;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                    background: #e8f5e9;
+                    color: #2e7d32;
+                    }
+
+                    /* Ảnh sản phẩm */
+                    .gallery {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 15px;
+                    margin-top: 10px;
+                    grid-auto-flow: row;
+                    }
+
+                    .gallery img {
+                    width: 100%;
+                    aspect-ratio: 1 / 1;
+                    border-radius: 8px;
+                    object-fit: cover;
+                    display: block;
+                    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                    }
+
+                    /* Mô tả văn bản */
+                    .text-box {
+                    line-height: 1.6;
+                    white-space: normal;
+                    background: #f9f9f9;
+                    padding: 12px;
+                    border-radius: 6px;
+                    font-size: 14px;
+                    border-left: 3px solid #ddd;
+                    text-align: left;
+                    }
+
+                    .mb-20px {
+                    margin-bottom: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="card">
+                        <h1 class="asset-name">
+                            <t t-esc="asset.name"/>
+                        </h1>
+                        <span class="label">Mã Định Danh</span>
+                        <div class="text-box mb-20px">
+                            <t t-esc="asset.id_code"/>
+                        </div>
+
+                        <span class="label">Người đang mượn</span>
+                        <div class="text-box mb-20px">
+                            <t t-if="asset.borrower_id">
+                                <span style="color: #d32f2f;">
+                                    <t t-esc="asset.borrower_id.name"/>
+                                </span>
+                            </t>
+                            <t t-else="">
+                                <span style="color: #757575;">Chưa có người mượn tài sản này</span>
+                            </t>
+                        </div>
+
+                        <span class="label">Team</span>
+                        <div class="text-box mb-20px">
+                            <t t-if="asset.borrower_id">
+                                <span style="color: #d32f2f;">
+                                    <t t-esc="asset.borrower_id.team_id.name or 'Chưa gán team'"/>
+                                </span>
+                            </t>
+                            <t t-else="">
+                                <span style="color: #757575;">Chưa có người mượn tài sản này</span>
+                            </t>
+                        </div>
+
+                        <span class="label">Trạng Thái</span>
+                        <div class="mb-20px">
+                            <span class="status-badge">
+                                <t t-esc="dict(asset._fields['asset_condition'].selection).get(asset.asset_condition)"/>
+                            </span>
+                        </div>
+
+                        <span class="label">Mô tả tình trạng</span>
+                        <div class="text-box mb-20px">
+                            <t t-esc="asset.condition or 'Không có thông tin mô tả tình trạng.'"/>
+                        </div>
+
+                        <span class="label">Thông số kĩ thuật</span>
+                        <div class="text-box mb-20px">
+                            <t t-esc="asset.spec or 'Không có thông số kỹ thuật.'"/>
+                        </div>
+
+                        <span class="label">Hình ảnh chi tiết</span>
+                        <div>
+                            <t t-if="asset.asset_image_ids">
+                                <div class="gallery">
+                                    <t t-foreach="asset.asset_image_ids" t-as="img_rec">
+                                        <div class="gallery-img">
+                                            <img t-attf-src="/web/image/tp.asset.image/#{img_rec.id}/image" alt="Asset Photo"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="gallery-empty">
+                                    <i class="fa fa-image"/>
+                                    <p>Chưa có hình ảnh mô tả</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </body>
+        </html>
+    </template>
+
+    <template id="asset_landing_page_submit_template" name="Asset Mobile Landing Page">
+        &lt;!DOCTYPE html&gt;
+        <html>
+            <head>
+                <title>Mượn Tài Sản</title>
+                <meta name="viewport"
+                      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+                <style>
+                    body {
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                        background: #f0f2f5;
+                        margin: 0 auto;
+                        padding: 15px;
+                        color: #333;
+                        max-width: 800px;
+                    }
+
+                    .container {
+                        max-width: 100%;
+                        margin: 0 auto;
+                    }
+
+                    .card {
+                        background: #fff;
+                        border-radius: 12px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                        padding: 20px;
+                        margin-bottom: 15px;
+                    }
+
+                    .label {
+                        font-size: 12px;
+                        font-weight: 700;
+                        color: #888;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                        margin-bottom: 4px;
+                        display: block;
+                    }
+
+                    .asset-name {
+                        font-size: 24px;
+                        color: #2c3e50;
+                        margin-top: 0;
+                        margin-bottom: 10px;
+                        border-bottom: 2px solid #eee;
+                        padding-bottom: 10px;
+                    }
+
+                    /* Badge trạng thái */
+                    .status-badge {
+                        display: inline-block;
+                        padding: 4px 12px;
+                        border-radius: 20px;
+                        font-size: 14px;
+                        background: #e8f5e9;
+                        color: #2e7d32;
+                    }
+
+                    /* Ảnh sản phẩm */
+                    .gallery {
+                        display: grid;
+                        grid-template-columns: repeat(2, 1fr);
+                        gap: 15px;
+                        margin-top: 10px;
+                        grid-auto-flow: row;
+                    }
+
+                    .gallery img {
+                        width: 100%;
+                        aspect-ratio: 1 / 1;
+                        border-radius: 8px;
+                        object-fit: cover;
+                        display: block;
+                        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                    }
+
+                    .gallery-empty {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 30px;
+                        background-color: #f9f9f9;
+                        border: 2px dashed #ddd;
+                        border-radius: 8px;
+                        color: #999;
+                    }
+
+                    .gallery-empty i {
+                        font-size: 24px;
+                        margin-bottom: 8px;
+                    }
+
+                    .gallery-empty p {
+                        margin: 0;
+                        font-size: 14px;
+                    }
+
+                    /* Mô tả văn bản */
+                    .text-box {
+                        line-height: 1.6;
+                        white-space: normal;
+                        background: #f9f9f9;
+                        padding: 12px;
+                        border-radius: 6px;
+                        font-size: 14px;
+                        border-left: 3px solid #ddd;
+                        text-align: left;
+                    }
+
+                    .input-box {
+                        width: 100%;
+                        box-sizing: border-box;
+                        line-height: 1.6;
+                        background: #ffffff;
+                        padding: 14px 16px;
+                        border-radius: 10px;
+                        font-size: 16px;
+                        font-weight: 600;
+                        border: 2px solid #e0e0e0;
+                        color: #1a1a1a;
+                        outline: none;
+                        transition: all 0.2s ease-in-out;
+                        appearance: none; /* Xóa style mặc định của iOS */
+                    }
+
+                    .mb-20px {
+                        margin-bottom: 20px;
+                    }
+
+                    .btn {
+                        display: block;
+                        width: 50%;
+                        margin: 0 auto;
+                        padding: 12px;
+                        border: 2px solid #ddd;
+                        border-radius: 8px;
+                        font-size: 16px;
+                        font-weight: 600;
+                        box-sizing: border-box;
+                        outline: none;
+                        transition: border-color 0.3s;
+                        background-color: #007bff;
+                        color: white;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="card">
+                        <h1>
+                            Đăng kí mượn
+                        </h1>
+
+                        <form class="mb-20px" t-attf-action="/asset/borrow/submit" method="POST">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                            <input type="hidden" name="asset_id" t-att-value="asset.id"/>
+
+                            <span class="label">Tên người mượn:</span>
+
+                            <input type="text"
+                                   name="borrower_email"
+                                   id="borrower_input"
+                                   class="input-box mb-20px"
+                                   placeholder="Nhập email..."
+                                   list="borrower_list"
+                                   autocomplete="off"
+                                   required="1"
+                                   oninput="autoFillInfo()"/>
+
+                            <datalist id="borrower_list">
+                                <t t-foreach="borrowers" t-as="b">
+                                    <option t-att-value="b.email"
+                                            t-att-data-name="b.name"
+                                            t-att-data-team="b.team_id.name or ''"/>
+                                </t>
+                            </datalist>
+
+                            <span class="label">Tên</span>
+                            <input type="text" name="borrower_name" id="display_name"
+                                   class="input-box mb-20px" placeholder="Tên sẽ tự hiện..." readonly="1"/>
+
+                            <span class="label">Phòng ban:</span>
+                            <input type="text" name="borrower_dept" id="display_team"
+                                   class="input-box mb-20px" placeholder="Phòng ban sẽ tự hiện..." readonly="1"/>
+
+                            <button type="submit" class="btn">
+                                MƯỢN
+                            </button>
+                        </form>
+
+                        <h1 class="asset-name">
+                            <t t-esc="asset.name"/>
+                        </h1>
+
+                        <span class="label">Mã Định Danh</span>
+                        <div class="text-box mb-20px">
+                            <t t-esc="asset.id_code"/>
+                        </div>
+
+                        <span class="label">Trạng Thái</span>
+                        <div class="mb-20px">
+                            <span class="status-badge">
+                                <t t-esc="dict(asset._fields['asset_condition'].selection).get(asset.asset_condition)"/>
+                            </span>
+                        </div>
+
+                        <span class="label">Mô tả tình trạng</span>
+                        <div class="text-box mb-20px">
+                            <t t-esc="asset.condition or 'Không có thông tin mô tả tình trạng.'"/>
+                        </div>
+
+                        <span class="label">Thông số kĩ thuật</span>
+                        <div class="text-box mb-20px">
+                            <t t-esc="asset.spec or 'Không có thông số kỹ thuật.'"/>
+                        </div>
+
+                        <span class="label">Hình ảnh chi tiết</span>
+                        <div>
+                            <t t-if="asset.asset_image_ids">
+                                <div class="gallery">
+                                    <t t-foreach="asset.asset_image_ids" t-as="img_rec">
+                                        <div class="gallery-img">
+                                            <img t-attf-src="/web/image/tp.asset.image/#{img_rec.id}/image" alt="Asset Photo"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="gallery-empty">
+                                    <i class="fa fa-image"/>
+                                    <p>Chưa có hình ảnh mô tả</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                function autoFillInfo() {
+                    var val = document.getElementById('borrower_input').value;
+
+                    var selectedOption = document.querySelector('#borrower_list option[value="' + CSS.escape(val) + '"]');
+
+                    var nameField = document.getElementById('display_name');
+                    var teamField = document.getElementById('display_team');
+
+                    if (selectedOption) {
+                        // Nếu tìm thấy, lấy ngay dữ liệu từ thuộc tính data
+                        nameField.value = selectedOption.getAttribute('data-name');
+                        teamField.value = selectedOption.getAttribute('data-team');
+                    } else {
+                        nameField.value = "";
+                        teamField.value = "";
+                    }
+                }
+                </script>
+            </body>
+        </html>
+    </template>
+
+    <template id="asset_landing_page_error_template" name="Asset Error Page">
+        &lt;!DOCTYPE html&gt;
+        <html>
+            <head>
+                <title>Thông báo lỗi</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+                <style>
+                    body {
+                    font-family: sans-serif;
+                    background: #f8f9fa;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    height: 100vh;
+                    margin: 0;
+                    }
+
+                    .error-card {
+                    background: white;
+                    padding: 30px;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 12px
+                    rgba(0,0,0,0.1);
+                    text-align: center;
+                    max-width: 90%;
+                    }
+
+                    .icon {
+                    font-size: 50px;
+                    color: #dc3545;
+                    margin-bottom: 15px;
+                    }
+
+                    h2 {
+                    color: #333;
+                    margin: 0 0 10px;
+                    }
+
+                    p {
+                    color: #666;
+                    margin-bottom: 20px;
+                    line-height: 1.5;
+                    }
+
+                    .btn-back {
+                    display: inline-block;
+                    padding: 10px 20px;
+                    background: #2c3e50;
+                    color: white;
+                    text-decoration: none;
+                    border-radius: 6px;
+                    font-weight: bold;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="error-card">
+                    <div class="icon">⚠️</div>
+                    <h2>Đã xảy ra lỗi</h2>
+                    <p t-esc="message"/>
+                    <a href="javascript:history.back()" class="btn-back">Quay lại</a>
+                </div>
+            </body>
+        </html>
+    </template>
+
+    <template id="asset_landing_page_success_template" name="Asset Success Page">
+        &lt;!DOCTYPE html&gt;
+        <html>
+            <head>
+                <title>Đăng ký thành công</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+                <style>
+                    body {
+                    font-family: sans-serif;
+                    background: #f0fdf4;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    height: 100vh;
+                    margin: 0;
+                    }
+
+                    .success-card {
+                    background: white;
+                    padding: 30px;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+                    text-align: center;
+                    max-width: 90%;
+                    border-top: 5px solid #22c55e;
+                    }
+
+                    .icon {
+                    font-size: 50px;
+                    color: #22c55e;
+                    margin-bottom: 15px;
+                    }
+
+                    h2 {
+                    color: #166534;
+                    margin: 0 0 10px;
+                    }
+
+                    p {
+                    color: #4b5563;
+                    margin-bottom: 20px;
+                    }
+
+                    .btn-home {
+                    display: inline-block;
+                    padding: 10px 20px;
+                    background: #22c55e;
+                    color: white;
+                    text-decoration: none;
+                    border-radius: 6px;
+                    font-weight: bold;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="success-card">
+                    <div class="icon">✅</div>
+                    <h2>Thành công!</h2>
+                    <p t-esc="message"/>
+                    <t t-if="asset">
+                        <a t-attf-href="/asset/#{asset.id_code}" class="btn-home">Xem lại tài sản</a>
+                    </t>
+                </div>
+            </body>
+        </html>
+    </template>
+</odoo>

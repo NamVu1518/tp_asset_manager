@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tp_asset_form" model="ir.ui.view">
+        <field name="name">tp.asset.form</field>
+        <field name="model">tp.asset</field>
+        <field name="arch" type="xml">
+            <form string="Asset">
+                <style>
+                    .form-check-input {
+                    border: 1px solid #71639E;
+                    }
+
+                    .o_x2m_control_panel {
+                    display: none;
+                    }
+
+                    .div-qr-label img {
+                    border: 1px solid black;
+                    }
+                </style>
+
+                <sheet>
+                    <group>
+                        <group>
+                            <div class="oe_title">
+                                <label for="name" class="oe_edit_only"/>
+                                <h1>
+                                    <field name="name" placeholder="Example: Laptop Dell XPS 15"/>
+                                </h1>
+                            </div>
+                        </group>
+                        <group>
+                            <div class="oe_title">
+                                <label for="id_code" class="oe_edit_only"/>
+                                <h1>
+                                    <field name="id_code"/>
+                                </h1>
+                            </div>
+                        </group>
+                    </group>
+
+                    <separator string="Asset Information"/>
+                    <group>
+                        <group col="2">
+                            <group colspan="2">
+                                <field name="category_id" options="{'no_open': True, 'no_create': True}"/>
+                            </group>
+                            <group colspan="2">
+                                <group>
+                                    <field name="purchase_date"/>
+                                </group>
+                                <group>
+                                    <field name="warranty_expiry"/>
+                                </group>
+                            </group>
+                            <group colspan="2">
+                                <field name="is_borrowable"/>
+                                <field name="asset_condition"
+                                       widget="radio"
+                                       options="{'horizontal': true}"/>
+                                <field name="condition" placeholder="Condition"/>
+                                <field name="spec" placeholder="Specifications"/>
+                            </group>
+                        </group>
+                        <group name="Info">
+                            <field name="upload_ids"
+                                   widget="many2many_binary"
+                                   string="Image"
+                                   nolabel="0"/>
+                            <field name="asset_image_ids" mode="kanban" nolabel="1"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group>
+                            <separator string="Borrowing"/>
+                            <group>
+                                <field name="borrower_id" options="{'no_open': True}"/>
+                                <field name="borrow_request_allow_id" options="{'no_open': True}"/>
+                            </group>
+
+                            <separator string="Repair"/>
+                            <group>
+                                <field name="repair_history_ids">
+                                    <list editable="bottom">
+                                        <field name="repair_date"/>
+                                        <field name="name"/>
+                                        <field name="cost"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </group>
+
+                        <group>
+                            <separator string="QR"/>
+                            <field name="qr_link"/>
+                            <field name="label_size"/>
+                            <field name="is_rotate_qr_label"/>
+                            <field name="qr_label" widget="image" class="div-qr-label"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tp_asset_list" model="ir.ui.view">
+        <field name="name">tp.asset.list</field>
+        <field name="model">tp.asset</field>
+        <field name="arch" type="xml">
+            <list string="Assets">
+                <field name="id_code"/>
+                <field name="name"/>
+                <field name="category_name"/>
+                <field name="purchase_date"/>
+                <field name="warranty_expiry"/>
+                <field name="asset_condition"/>
+                <field name="is_borrowable"/>
+                <field name="borrower_id"/>
+                <field name="qr_link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tp_asset_kanban" model="ir.ui.view">
+        <field name="name">tp.asset.kanban</field>
+        <field name="model">tp.asset</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="id_code"/>
+                <field name="asset_condition"/>
+                <field name="is_borrowable"/>
+                <field name="asset_image_ids"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <style>
+                            .border-damaged {
+                                border-left: 5px solid #dc3545 !important;
+                            }
+
+                            .border-fair {
+                                border-left: 5px solid #ffc107 !important;
+                            }
+
+                            .border-new {
+                                border-left: 5px solid #28a745 !important;
+                            }
+                        </style>
+
+                        <div t-attf-class="oe_kanban_global_click d-flex align-items-center justify-content-start
+                             #{record.asset_condition.raw_value == 'dam' ? 'border-damaged' :
+                             record.asset_condition.raw_value == 'fai' ? 'border-fair' : 'border-new'} ">
+                            <div class="o_kanban_image d-flex align-items-center ms-2"
+                                 style="min-width: 64px; max-width: 64px; height: 64px; flex-shrink: 0;">
+                                <t t-if="record.asset_image_ids.raw_value.length > 0">
+                                    <img t-att-src="kanban_image('tp.asset.image', 'image', record.asset_image_ids.raw_value[0])"
+                                         alt="Asset"
+                                         class="o_image_64_contain text-center"/>
+                                </t>
+                                <t t-else="">
+                                    <img t-att-src='_s + "/base/static/img/placeholder.png"'
+                                         alt="No Image"
+                                         class="o_image_64_contain text-center"/>
+                                </t>
+                            </div>
+
+                            <div class="oe_kanban_details d-flex flex-column p-0 ms-3">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="text-muted">
+                                    <i class="fa fa-barcode me-1"/>
+                                    <field name="id_code"/>
+                                </div>
+                                <div>
+                                    <span t-attf-class="badge rounded-pill
+                                        #{record.asset_condition.raw_value == 'lne' ? 'text-bg-success' :
+                                        record.asset_condition.raw_value == 'fai' ?  'text-bg-warning' : 'text-bg-danger'}">
+                                        <field name="asset_condition"/>
+                                    </span>
+                                </div>
+                                <div class="mt-1">
+                                    <t t-if="record.is_borrowable.raw_value">
+                                        <span class="badge text-bg-info">Can borrow</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge text-bg-secondary">Can't borrow</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_tp_disposal_asset_kanban" model="ir.ui.view">
+        <field name="name">tp.asset.kanban.disposal</field>
+        <field name="model">tp.asset</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1" create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="id_code"/>
+                <field name="asset_condition"/>
+                <field name="is_borrowable"/>
+                <field name="asset_image_ids"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click d-flex align-items-center justify-content-start opacity-75 bg-light"
+                             style="filter: grayscale(1); border-left: 5px solid #6c757d;">
+
+                            <div class="o_kanban_image d-flex align-items-center ms-2"
+                                 style="min-width: 64px; max-width: 64px; height: 64px; flex-shrink: 0;">
+                                <t t-if="record.asset_image_ids.raw_value.length > 0">
+                                    <img t-att-src="kanban_image('tp.asset.image', 'image', record.asset_image_ids.raw_value[0])"
+                                         alt="Asset"
+                                         class="o_image_64_contain text-center"/>
+                                </t>
+                                <t t-else="">
+                                    <img t-att-src='_s + "/base/static/img/placeholder.png"'
+                                         alt="No Image"
+                                         class="o_image_64_contain text-center"/>
+                                </t>
+                            </div>
+
+                            <div class="oe_kanban_details d-flex flex-column p-0 ms-3">
+                                <strong class="o_kanban_record_title text-muted">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="text-muted">
+                                    <i class="fa fa-barcode me-1"/>
+                                    <field name="id_code"/>
+                                </div>
+                                <div>
+                                    <span t-attf-class="badge rounded-pill
+                                    #{record.asset_condition.raw_value == 'lne' ? 'text-bg-success' :
+                                    record.asset_condition.raw_value == 'fai' ?  'text-bg-warning' : 'text-bg-danger'}">
+                                        <field name="asset_condition"/>
+                                    </span>
+                                </div>
+                                <div class="mt-1">
+                                    <t t-if="record.is_borrowable.raw_value">
+                                        <span class="badge text-bg-info">Can borrow</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge text-bg-secondary">Can't borrow</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_tp_asset_image_kanban" model="ir.ui.view">
+        <field name="name">tp.asset.image.kanban</field>
+        <field name="model">tp.asset.image</field>
+        <field name="arch" type="xml">
+            <kanban class="d-flex flex-wrap">
+                <field name="id"/>
+                <field name="image"/>
+
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click d-flex"
+                             style="width: 120px; height: 120px; margin: 5px; align-items: center; justify-content: center;">
+
+                            <div class="o_kanban_image d-flex"
+                                 style="flex: 1; align-items: center; justify-content: center; overflow: hidden;">
+                                <img t-att-src="kanban_image('tp.asset.image', 'image', record.id.raw_value)"
+                                     style="max-width: 100%; max-height: 100%; object-fit: contain;"
+                                     alt="Asset Image"/>
+                            </div>
+
+                            <style>
+                                .o_kanban_renderer {
+                                display: flex !important;
+                                flex-direction: row !important;
+                                flex-wrap: wrap !important;
+                                justify-content: flex-start !important;
+                                align-items: flex-start !important;
+                                }
+
+                                .o_kanban_record {
+                                flex: 0 0 auto !important; /* Triệt tiêu phần gạch tím */
+                                width: fit-content !important;
+                                margin: 0 !important;
+                                padding: 0 !important;
+                                }
+
+                                .o_x2m_control_panel {
+                                display: none;
+                                }
+                            </style>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_tp_all_asset" model="ir.actions.act_window">
+        <field name="name">All Assets</field>
+        <field name="res_model">tp.asset</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">
+            [
+            ('asset_condition', '!=', 'dis')
+            ]
+        </field>
+    </record>
+
+    <record id="action_tp_borrowing_asset" model="ir.actions.act_window">
+        <field name="name">Borrowing Assets</field>
+        <field name="res_model">tp.asset</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">
+            [
+            ('borrow_request_allow_id', '!=', False),
+            ('asset_condition', '!=', 'dis')
+            ]
+        </field>
+        <field name="context">
+            {
+            'create': False,
+            'delete': False
+            }
+        </field>
+    </record>
+
+    <record id="action_tp_available_asset" model="ir.actions.act_window">
+        <field name="name">Available Assets</field>
+        <field name="res_model">tp.asset</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">
+            [
+            ('borrow_request_allow_id', '=', False),
+            ('is_borrowable', '=', True),
+            ('asset_condition', 'not in', ('dis', 'dam'))
+            ]
+        </field>
+        <field name="context">
+            {
+            'create': False,
+            'delete': False
+            }
+        </field>
+    </record>
+
+    <record id="action_tp_non_borrowable_asset" model="ir.actions.act_window">
+        <field name="name">Non-borrowable Assets</field>
+        <field name="res_model">tp.asset</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">
+            [
+            '|',
+            '&amp;',
+            ('is_borrowable', '=', False),
+            ('asset_condition', '!=', 'dis'),
+            ('asset_condition', '=', 'dam')
+            ]
+        </field>
+        <field name="context">
+            {
+            'create': False,
+            'delete': False
+            }
+        </field>
+    </record>
+
+
+    <record id="action_tp_disposal_asset" model="ir.actions.act_window">
+        <field name="name">Disposal Assets</field>
+        <field name="res_model">tp.asset</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">
+            [
+            ('asset_condition', '=', 'dis')
+            ]
+        </field>
+        <field name="context">
+            {
+            'create': False,
+            'delete': False
+            }
+        </field>
+        <field name="view_id" ref="view_tp_disposal_asset_kanban"/>
+    </record>
+
+    <menuitem id="menu_tp_all_asset" parent="menu_tp_asset" action="action_tp_all_asset" sequence="1"/>
+    <menuitem id="menu_tp_borrowing_asset" parent="menu_tp_asset" action="action_tp_borrowing_asset" sequence="2"/>
+    <menuitem id="menu_tp_available_asset" parent="menu_tp_asset" action="action_tp_available_asset" sequence="3"/>
+    <menuitem id="menu_tp_non_borrowable_asset" parent="menu_tp_asset" action="action_tp_non_borrowable_asset"
+              sequence="4"/>
+    <menuitem id="menu_tp_disposal_asset" parent="menu_tp_asset" action="action_tp_disposal_asset"
+              groups="tp_asset_manager.group_tp_asset_manager,tp_asset_manager.group_tp_asset_administrator" sequence="5"/>
+</odoo>

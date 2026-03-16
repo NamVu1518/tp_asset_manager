@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_tp_borrower_reports_form" model="ir.ui.view">
+            <field name="name">tp.reports.form</field>
+            <field name="model">tp.asset.borrower.reports.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Report">
+                    <sheet>
+                        <div class="row">
+                            <div class="col-4">
+                                <group>
+                                    <field name="sender_id" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="receiver_id" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="leader_id" options="{'no_open': True, 'no_create': True}"/>
+                                </group>
+                            </div>
+                            <div class="col-4">
+                                <group>
+                                    <field name="sender_job"/>
+                                    <field name="receiver_job"/>
+                                    <field name="leader_job"/>
+                                </group>
+                            </div>
+                            <div class="col-4">
+                                <group>
+                                    <field name="sender_team"/>
+                                    <field name="receiver_team"/>
+                                    <field name="leader_team"/>
+                                </group>
+                            </div>
+                        </div>
+
+                        <group>
+                            <field name="date"/>
+                        </group>
+
+                        <group>
+                            <separator string="Asset"/>
+                            <field name="line_ids" nolabel="1" options="{'no_open': True, 'no_create': True}">
+                                <list>
+                                    <field name="asset_id" options="{'no_open': True, 'no_edit': True, 'no_create': True}"/>
+                                    <field name="asset_id_code" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="asset_asset_condition" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="asset_condition" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="asset_spec" options="{'no_open': True, 'no_create': True}"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </group>
+                    </sheet>
+
+                    <footer>
+                        <button name="action_print_handover_report"
+                                string="Handover"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-download"/>
+
+                        <button name="action_print_retrieval_report"
+                                string="Retrieval"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-download"/>
+
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"
+                                data-hotkey="x"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_tp_borrower_reports" model="ir.actions.act_window">
+            <field name="name">Reports</field>
+            <field name="res_model">tp.asset.borrower.reports.wizard</field>
+            <field name="view_mode">form</field>
+        </record>
+    </data>
+</odoo>

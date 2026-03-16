@@ -1,0 +1,37 @@
+<odoo>
+    <data noupdate="1">
+        <record id="tp_pos_ua" model="tp.positions">
+            <field name="name">UA</field>
+        </record>
+        <record id="tp_pos_dev" model="tp.positions">
+            <field name="name">Dev</field>
+        </record>
+        <record id="tp_pos_ba" model="tp.positions">
+            <field name="name">BA</field>
+        </record>
+        <record id="tp_pos_pro_mkt" model="tp.positions">
+            <field name="name">Product Marketing</field>
+        </record>
+        <record id="tp_pos_cs" model="tp.positions">
+            <field name="name">CS</field>
+        </record>
+        <record id="tp_pos_hr" model="tp.positions">
+            <field name="name">HR</field>
+        </record>
+        <record id="tp_pos_des" model="tp.positions">
+            <field name="name">Designer</field>
+        </record>
+        <record id="tp_pos_ops" model="tp.positions">
+            <field name="name">DevOps</field>
+        </record>
+        <record id="tp_pos_helpdesk" model="tp.positions">
+            <field name="name">Helpdesk</field>
+        </record>
+        <record id="tp_pos_pm" model="tp.positions">
+            <field name="name">PM</field>
+        </record>
+        <record id="tp_pos_c_level" model="tp.positions">
+            <field name="name">C Level</field>
+        </record>
+    </data>
+</odoo>

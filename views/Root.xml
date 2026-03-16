@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem id="menu_tp_asset_root"
+                  name="Asset Manager"
+                  sequence="1"/>
+
+        <menuitem id="menu_tp_asset"
+                  parent="menu_tp_asset_root"
+                  name="Asset Manager"
+                  sequence="1"/>
+
+        <menuitem id="menu_tp_borrow_requests"
+                  parent="menu_tp_asset_root"
+                  name="Requests"
+                  sequence="2"/>
+
+        <menuitem id="menu_tp_borrower_and_teams"
+                  parent="menu_tp_asset_root"
+                  name="Borrowers and Teams"
+                  groups="tp_asset_manager.group_tp_asset_administrator,tp_asset_manager.group_tp_asset_manager"
+                  sequence="3"/>
+    </data>
+</odoo>
